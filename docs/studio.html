@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>映色 LUT 导出 · 互动体验</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="story.css">
+<script>if(parent!==window)document.documentElement.classList.add('embed')</script>
+<script src="media/demo.js" defer></script>
+<script src="media/mediabunny.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.2"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13-1q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 0 6 6m0-6-6 6"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="export" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4m-9 4H4v11h16V10h-3"/></symbol>
+<symbol id="slide" viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.5 6"/></symbol>
+</svg>
+<nav class="ys-nav" aria-label="项目导航">
+  <a href="index.html#try">返回映色网站</a>
+  <div><a href="#yingse-story">项目背景</a><a href="#yingse-how">功能与用法</a></div>
+</nav>
+<main id="studio">
+  <header>
+    <h1><img src="icon.png" alt="" width="38" height="38">映色<span>LUT 导出</span></h1>
+    <div class="switch" role="group" aria-label="预览模式">
+      <button data-view="raw" aria-pressed="false">原片</button><button data-view="split" aria-pressed="true">对比</button><button data-view="after" aria-pressed="false">套色</button>
+    </div>
+    <div class="imports">
+      <button id="sample" type="button" class="quiet" hidden><svg><use href="#reset"/></svg>恢复样片</button>
+      <button id="add" type="button" class="soft"><svg><use href="#plus"/></svg>导入视频</button>
+      <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,.m4v,.mov" hidden>
+    </div>
+  </header>
+  <div class="desk">
+    <section class="player" aria-label="套色预览">
+      <div class="picture" id="picture" data-view="split">
+        <video id="film" playsinline preload="auto" aria-hidden="true"></video>
+        <canvas id="screen" aria-label="原片与套色画面对比"></canvas>
+        <div id="leftTag" class="tag">原片</div><div id="rightTag" class="tag">套色</div>
+        <div class="splitter" id="line"><span><svg><use href="#slide"/></svg></span></div>
+        <input type="range" id="split" aria-label="原片与套色分界线" min="0" max="100" step=".1" value="35">
+        <span id="loading">正在准备索尼样片…</span>
+      </div>
+      <div class="transport">
+        <button id="toggle" aria-label="播放" title="播放或暂停"><svg><use href="#play"/></svg></button>
+        <button id="audio" aria-label="静音" title="原声"><svg><use href="#sound"/></svg></button>
+        <time id="now">00:00</time><input id="timeline" type="range" min="0" max="10" step=".01" value="0" aria-label="播放进度"><time id="end">00:10</time>
+      </div>
+      <div class="source"><strong id="camera">索尼 A7M5</strong><span id="spec">S-Log3 / S-Gamut3.Cine</span><span id="res">1920 × 1080 · 25 fps</span></div>
+    </section>
+    <aside aria-label="调色与导出">
+      <div class="row"><h2>选择 LUT</h2><span id="gridSize">33 × 33 × 33</span></div>
+      <div class="looks" id="looks">
+        <button type="button" id="custom"><span class="open"><svg><use href="#plus"/></svg></span><span id="customName">导入色表</span></button>
+      </div>
+      <input type="file" accept=".cube,.CUBE" id="cubeInput" hidden>
+      <div class="row amount"><label for="strength">套色强度</label><output id="amount" for="strength">100%</output></div>
+      <input type="range" id="strength" min="0" max="100" step="1" value="100">
+      <div class="actions">
+        <button class="primary" id="saveMovie"><svg><use href="#export"/></svg><span>导出套色视频</span></button>
+        <button class="soft" id="saveCube"><svg><use href="#cube"/></svg><span>导出 LUT (.cube)</span></button>
+      </div>
+      <div id="result" role="status">
+        <span id="notice">导出完整套色画面，不含分界线。</span>
+        <a id="saveAgain" hidden>再次下载</a><button id="cancel" hidden>取消导出</button>
+      </div>
+      <a id="fallback" download="映色-明亮人像-10秒.mp4" hidden>下载已套色的「明亮人像」样片</a>
+      <progress max="1" value="0" hidden id="progress"></progress>
+    </aside>
+  </div>
+</main>
+<footer><a href="index.html">返回映色网站</a><a href="media/YingSe-Mac.zip" download="映色 LUT 导出-Mac.zip">下载 Mac 版及样片</a></footer>
+<div class="ys-notes">
+  <div class="ys-story" id="yingse-story" role="group" aria-labelledby="yingse-title">
+  <div class="ys-opening">
+    <h2 id="yingse-title">把取景器里的颜色<span>留在成片里</span></h2>
+    <div class="ys-links">
+      <a href="#studio">返回试色区<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14M4 11l6 6 6-6"/></svg></a>
+      <a href="#yingse-how">功能与用法</a>
+    </div>
+  </div>
+  <div class="ys-origin">
+    <p>我用<strong>索尼 A7M5</strong> 拍口播时，习惯用 <span class="ys-unbroken">S-Log3</span> 录制，在相机里套上 LUT（色彩查找表）预览肤色。可有时把视频拷到电脑上，看到的还是灰灰的 Log 原片。</p>
+    <p>当时，我用的索尼原厂软件要付费才能导出套色视频。于是我借助 AI 独立开发了<strong>「映色 LUT 导出」</strong>。把原片拖进去，映色就会尝试找到拍摄时用的 LUT，帮我把预览的颜色写进成片。</p>
+  </div>
+</div>
+
+  <div class="ys-how" id="yingse-how" role="group" aria-label="映色 LUT 导出的功能与用法">
+  <section aria-labelledby="ys-web">
+    <h2 id="ys-web">在网页上试色</h2>
+    <ol>
+      <li>播放这段 10 秒口播，<strong>拖动白线对比肤色</strong>。左边是 <span class="ys-unbroken">S-Log3</span> 原片，右边默认套用拍摄时选的「明亮人像」。</li>
+      <li>从 5 款内置 LUT 里选「青橙电影」，<strong>把套色强度调到 65%</strong>，看看背景和肤色的变化。也能导入自己的视频和 .cube 色表。</li>
+      <li>点<strong>「导出套色视频」</strong>保存带原声的 MP4。想在其他视频上用同样的效果，就点<span class="ys-unbroken">「导出 LUT」</span>，把调整后的色表存成 .cube 文件。</li>
+    </ol>
+  </section>
+  <section aria-labelledby="ys-mac">
+    <h2 id="ys-mac">在 Mac 上处理相机原片</h2>
+    <ol>
+      <li><strong>拖入 MP4 或 MOV 原片</strong>，映色会先读取视频内嵌的 LUT。如果原片只记录了色表名称，它会尝试查找同名文件。</li>
+      <li>没找到色表时，点<strong><span class="ys-unbroken">「选择 LUT」</span></strong>手动载入。也可以把试用包里的样片和一份 .cube 一起拖进窗口，再拖动分界线检查效果。</li>
+      <li>选 H.264、10 位 HEVC 或 ProRes 422，按原尺寸和帧率导出。多选素材后，点<strong>「批量导出」</strong>可一次保存多段成片或多份色表。</li>
+    </ol>
+  </section>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg width="148" height="44" viewBox="0 0 148 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="宣传片 56 秒">
+  <title>宣传片 56 秒</title>
+  <rect x=".5" y=".5" width="147" height="43" rx="9" fill="#161b21" stroke="#3a4b4c"/>
+  <g transform="translate(15 12) scale(.84)" color="#e6faf5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.2v7.6l6-3.8Z" stroke="none" fill="currentColor"/></g>
+  <text fill="#e6faf5" x="87" y="27.3" font-size="15" font-weight="600" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">宣传片 56 秒</text>
+</svg>
